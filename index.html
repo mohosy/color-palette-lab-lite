@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Palette Lab Lite</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(145deg,#10182f,#1c2950);color:#e8f0ff;font-family:"Manrope",sans-serif}
+    .card{width:min(700px,92vw);background:#0f1f3bcc;border:1px solid #365f8f;border-radius:16px;padding:18px}
+    h1{margin:0 0 10px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+    .sw{height:110px;border-radius:10px;border:1px solid #ffffff24;display:flex;align-items:end;padding:8px;font-weight:700}
+    input{width:54px;height:34px;border:none;background:none;cursor:pointer}
+    button{cursor:pointer;border:1px solid #3f73a7;background:#1a3f68;color:#e8f0ff;border-radius:8px;padding:8px 10px}
+    .hex{background:#00000044;padding:3px 6px;border-radius:6px;font-size:.82rem}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Color Palette Lab Lite</h1>
+    <div class="row">
+      <label>Base color <input id="base" type="color" value="#46b8ff" /></label>
+      <button id="gen">Generate Palette</button>
+    </div>
+    <section id="swatches" class="swatches"></section>
+  </main>
+  <script>
+    const base=document.getElementById('base');
+    const sw=document.getElementById('swatches');
+    const btn=document.getElementById('gen');
+    function hslToHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l);const f=n=>{const k=(n+h/30)%12;const c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return `#${f(0)}${f(8)}${f(4)}`}
+    function hexToH(hex){const v=parseInt(hex.slice(1),16);const r=(v>>16)&255,g=(v>>8)&255,b=v&255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;}h=Math.round(h*60);if(h<0)h+=360;return h;}
+    function palette(){
+      const h=hexToH(base.value);
+      const colors=[h,h+30,h+180,h+210,h+330].map(v=>hslToHex((v+360)%360,78,58));
+      sw.innerHTML='';
+      colors.forEach(c=>{const d=document.createElement('div');d.className='sw';d.style.background=c;d.innerHTML=`<span class="hex">${c}</span>`;d.onclick=()=>navigator.clipboard?.writeText(c);sw.appendChild(d)});
+    }
+    btn.addEventListener('click',palette);
+    base.addEventListener('input',palette);
+    palette();
+  </script>
+</body>
+</html>
